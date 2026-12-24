@@ -1,30 +1,52 @@
 # AI Video Studio 2D
-Fondasi web studio animasi 2D ringan untuk Windows 11 dan perangkat dengan RAM terbatas.
 
-## Menjalankan
-Memerlukan Node.js LTS dan npm.
-```bash
+Web app studio animasi 2D berbasis React, TypeScript, Vite, dan PixiJS. Dirancang sebagai MVP ringan untuk Windows 11; preview memakai grafis vektor sederhana.
+
+## Persyaratan
+- Node.js 20 LTS atau lebih baru
+- npm
+- Browser modern (Chrome/Edge disarankan)
+
+## Menjalankan di Windows 11
+1. Unduh atau clone repositori ini.
+2. Buka folder proyek di terminal.
+3. Jalankan:
+
+```powershell
 npm install
 npm run dev
 ```
-Buka alamat localhost yang ditampilkan Vite.
 
-## Build
-```bash
+4. Buka URL lokal yang ditampilkan Vite (biasanya http://localhost:5173).
+
+## Build produksi lokal
+```powershell
 npm run build
 npm run preview
 ```
+Hasil build ada di folder `dist`.
 
-## Status MVP 0.1.0
-- Dashboard proyek, editor naskah dan nama proyek.
-- Pengelolaan adegan: tambah, pilih, edit deskripsi/durasi, hapus.
-- Daftar karakter: tambah, edit nama/warna dan pilih profil suara.
-- Preview grafis 2D dasar menggunakan PixiJS sebelum proses render.
-- Ekspor data proyek JSON lokal.
+## Fitur yang dapat diuji pada MVP
+- Dashboard proyek dan pengubahan nama episode.
+- Autosave data proyek ke localStorage browser.
+- Ekspor proyek ke file JSON dan impor kembali file JSON.
+- Tambah, pilih, edit, dan hapus adegan.
+- Ubah judul, deskripsi, dan durasi adegan (1–1800 detik).
+- Tambah, ubah, dan hapus karakter; atur warna serta kategori profil suara.
+- Preview PixiJS demonstratif dengan tombol putar/jeda.
+- Layout responsif untuk desktop dan layar kecil.
 
-Belum diimplementasikan: AI storyboard/gambar, TTS, sinkronisasi fonem, rigging karakter tingkat produksi, database/backend, render MP4 FFmpeg, bot Telegram, dan deployment. Jangan menganggap kontrol suara sebagai TTS yang sudah aktif.
+## Skenario uji manual
+1. Buka Studio, ubah nama proyek dan naskah; refresh browser dan pastikan data tetap ada.
+2. Tambah adegan, ubah judul/deskripsi/durasi, pilih adegan tersebut lalu periksa label preview.
+3. Hapus adegan aktif; aplikasi seharusnya memilih adegan lain atau menampilkan status kosong.
+4. Tambah karakter, ubah nama/warna/profil suara, lalu hapus karakter.
+5. Ekspor JSON, ubah beberapa data, lalu impor file tadi; data harus kembali.
+6. Impor file JSON yang tidak sesuai; aplikasi harus menampilkan pemberitahuan gagal tanpa crash.
+7. Jalankan `npm run build`; proses harus selesai tanpa error TypeScript/Vite.
 
-## Catatan perangkat
-Preview memakai bentuk vektor ringan. Untuk RAM 4 GB, tutup tab/aplikasi berat. Rendering final episode sebaiknya dipindah ke worker/server terpisah.
+## Batasan yang diketahui
+Preview saat ini adalah demonstrasi karakter vektor sederhana, bukan editor rigging atau animasi karakter produksi. Profil suara hanya metadata; belum ada TTS/audio, lip-sync fonem, atau dialog multi-karakter. Belum ada AI pembuat storyboard/gambar, backend/database, render MP4/FFmpeg, antrean render, penyimpanan cloud, autentikasi, maupun bot Telegram. Jangan menganggap aplikasi sudah dapat menghasilkan video final.
 
-Versi ini adalah fondasi pengembangan, bukan aplikasi produksi siap render.
+## Perangkat dengan RAM 4 GB
+Tutup aplikasi dan tab browser yang tidak diperlukan. Gunakan preview untuk proyek sederhana. Rendering video final sebaiknya diproses pada worker/server terpisah pada tahap pengembangan berikutnya.
