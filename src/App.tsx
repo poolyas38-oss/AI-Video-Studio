@@ -1,21 +1,112 @@
-import {useMemo,useState} from 'react';
-import {AnimationPreview} from './components/AnimationPreview';
-type Scene={id:number;title:string;duration:number;description:string};
-type Character={id:number;name:string;color:string;voice:string};
-const initialScenes:Scene[]=[{id:1,title:'Pembukaan kampung',duration:8,description:'Suasana kampung pada pagi hari.'},{id:2,title:'Tokoh muncul',duration:10,description:'Karakter utama masuk dan menyapa.'},{id:3,title:'Percakapan',duration:12,description:'Dua karakter mulai berbicara.'}];
-const initialCharacters:Character[]=[{id:1,name:'Budi',color:'#f59e0b',voice:'Belum dipilih'},{id:2,name:'Sari',color:'#ec4899',voice:'Belum dipilih'}];
-export default function App(){
- const [tab,setTab]=useState('Studio'),[scenes,setScenes]=useState(initialScenes),[characters,setCharacters]=useState(initialCharacters),[active,setActive]=useState(1),[name,setName]=useState('Episode Baru'),[script,setScript]=useState('Pagi hari di sebuah kampung. Budi bertemu Sari dan mereka mulai berbincang.'),[playing,setPlaying]=useState(false);
- const total=useMemo(()=>scenes.reduce((n,s)=>n+s.duration,0),[scenes]);
- const save=()=>{const blob=new Blob([JSON.stringify({name,script,scenes,characters},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='proyek-animasi-2d.json';a.click();URL.revokeObjectURL(url);};
- const addScene=()=>{const id=Math.max(0,...scenes.map(s=>s.id))+1;setScenes([...scenes,{id,title:'Adegan '+id,duration:8,description:'Deskripsi adegan baru.'}]);setActive(id);};
- const addCharacter=()=>{const id=Math.max(0,...characters.map(c=>c.id))+1;setCharacters([...characters,{id,name:'Karakter '+id,color:'#60a5fa',voice:'Belum dipilih'}]);};
- return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">✦</div><div><b>ANIMORA</b><small>2D VIDEO STUDIO</small></div></div><div className="side-label">WORKSPACE</div>{['Studio','Karakter','Storyboard','Suara','Pengaturan'].map(x=><button key={x} className={'nav-item '+(tab===x?'selected':'')} onClick={()=>setTab(x)}>{x}</button>)}<div className="sidebar-bottom">● Mode ringan aktif<small>2D • Preview lokal</small></div></aside>
- <main className="main"><header className="topbar"><div><div className="eyebrow">PROJECT / ANIMATION</div><input className="project-title" value={name} onChange={e=>setName(e.target.value)}/></div><div className="top-actions"><span className="save-state">● Draft lokal</span><button className="btn secondary" onClick={save}>Simpan JSON</button><button className="btn primary" onClick={()=>setTab('Storyboard')}>Storyboard →</button></div></header>
- {tab==='Studio'&&<section className="content"><div className="page-heading"><div><div className="eyebrow">STUDIO ANIMASI</div><h1>Wujudkan cerita menjadi animasi.</h1><p>Susun adegan, atur karakter, dan tinjau sebelum rendering.</p></div><span className="pill">DRAFT</span></div><div className="stats-grid"><div className="stat-card"><small>JUMLAH ADEGAN</small><strong>{scenes.length}</strong><span>Dalam episode</span></div><div className="stat-card"><small>KARAKTER</small><strong>{characters.length}</strong><span>Terdaftar</span></div><div className="stat-card"><small>DURASI RENCANA</small><strong>{total}s</strong><span>Total adegan</span></div></div><div className="workspace-grid"><section className="panel"><div className="panel-head"><div><b>Preview adegan</b><small>Pratinjau 2D ringan</small></div><span className="pill">ADEGAN {active}</span></div><AnimationPreview playing={playing} scene={active}/><div className="preview-controls"><button className="btn primary" onClick={()=>setPlaying(!playing)}>{playing?'Ⅱ Jeda':'▶ Putar preview'}</button><span>Preview ilustratif • belum render final</span></div></section><section className="panel"><div className="panel-head"><div><b>Naskah cerita</b><small>Ide utama episode</small></div></div><textarea value={script} onChange={e=>setScript(e.target.value)}/><div className="script-foot"><span>{script.length} karakter teks</span><button className="text-button" onClick={()=>setTab('Storyboard')}>Atur storyboard →</button></div></section></div><section className="panel scene-panel"><div className="panel-head"><div><b>Urutan adegan</b><small>Pilih adegan untuk preview</small></div><button className="btn secondary small" onClick={addScene}>＋ Tambah adegan</button></div>{scenes.map(s=><div className={'scene-row '+(active===s.id?'active':'')} key={s.id}><button className="scene-select" onClick={()=>setActive(s.id)}><b>{s.id}. {s.title}</b><small>{s.description}</small></button><span>{s.duration}s</span></div>)}</section></section>}
- {tab==='Karakter'&&<section className="content"><div className="page-heading"><div><div className="eyebrow">ASSET MANAGER</div><h1>Karakter</h1><p>Kelola tokoh yang digunakan dalam episode.</p></div><button className="btn primary" onClick={addCharacter}>＋ Tambah karakter</button></div><div className="character-grid">{characters.map(c=><div className="panel character-card" key={c.id}><div className="avatar" style={{background:c.color}}>{c.name[0]}</div><input value={c.name} onChange={e=>setCharacters(characters.map(v=>v.id===c.id?{...v,name:e.target.value}:v))}/><label>Warna karakter<input type="color" value={c.color} onChange={e=>setCharacters(characters.map(v=>v.id===c.id?{...v,color:e.target.value}:v))}/></label><label>Profil suara<select value={c.voice} onChange={e=>setCharacters(characters.map(v=>v.id===c.id?{...v,voice:e.target.value}:v))}>{['Belum dipilih','Pria dewasa','Wanita dewasa','Anak-anak','Orang tua'].map(v=><option>{v}</option>)}</select></label></div>)}</div></section>}
- {tab==='Storyboard'&&<section className="content"><div className="page-heading"><div><div className="eyebrow">SCENE EDITOR</div><h1>Storyboard</h1><p>Atur judul, deskripsi, dan durasi setiap adegan.</p></div><button className="btn primary" onClick={addScene}>＋ Tambah adegan</button></div>{scenes.map(s=><div className="panel edit-scene" key={s.id}><b>{s.id}</b><div className="edit-fields"><input value={s.title} onChange={e=>setScenes(scenes.map(v=>v.id===s.id?{...v,title:e.target.value}:v))}/><textarea value={s.description} onChange={e=>setScenes(scenes.map(v=>v.id===s.id?{...v,description:e.target.value}:v))}/></div><label>Durasi (detik)<input type="number" min="1" max="60" value={s.duration} onChange={e=>setScenes(scenes.map(v=>v.id===s.id?{...v,duration:Math.max(1,Number(e.target.value))}:v))}/></label><button className="icon-button" onClick={()=>{setScenes(scenes.filter(v=>v.id!==s.id));if(active===s.id)setActive(scenes.find(v=>v.id!==s.id)?.id??0)}}>Hapus</button></div>)}</section>}
- {tab==='Suara'&&<section className="content"><div className="page-heading"><div><div className="eyebrow">VOICE PROFILES</div><h1>Profil suara</h1><p>Penetapan profil karakter (belum menghasilkan audio).</p></div></div><div className="panel voice-list">{characters.map(c=><div className="voice-row" key={c.id}><b>{c.name}</b><select value={c.voice} onChange={e=>setCharacters(characters.map(v=>v.id===c.id?{...v,voice:e.target.value}:v))}>{['Belum dipilih','Pria dewasa','Wanita dewasa','Anak-anak','Orang tua'].map(v=><option>{v}</option>)}</select></div>)}</div></section>}
- {tab==='Pengaturan'&&<section className="content"><div className="page-heading"><div><div className="eyebrow">PREFERENCES</div><h1>Pengaturan</h1><p>Konfigurasi fondasi studio.</p></div></div><div className="panel settings"><div><b>Mode produksi</b><span>Animasi 2D</span><strong>Aktif</strong></div><div><b>Preview</b><span>PixiJS Canvas lokal</span><strong>Aktif</strong></div><div><b>Render MP4</b><span>FFmpeg worker belum terhubung</span><strong>Belum tersedia</strong></div><div><b>Telegram bot</b><span>Integrasi tahap berikutnya</span><strong>Belum tersedia</strong></div></div></section>}
- </main></div>;
+import { useEffect, useMemo, useState } from 'react';
+import { AnimationPreview } from './components/AnimationPreview';
+
+type Scene = { id: number; title: string; duration: number; description: string };
+type Character = { id: number; name: string; color: string; voice: string };
+type Project = { name: string; script: string; scenes: Scene[]; characters: Character[] };
+const STORAGE_KEY = 'ai-video-studio.project.v1';
+const voices = ['Belum dipilih', 'Pria dewasa', 'Wanita dewasa', 'Anak-anak', 'Orang tua'];
+const starter: Project = {
+  name: 'Episode Baru',
+  script: 'Pagi hari di sebuah kampung. Budi bertemu Sari dan mereka mulai berbincang.',
+  scenes: [
+    { id: 1, title: 'Pembukaan kampung', duration: 8, description: 'Suasana kampung pada pagi hari.' },
+    { id: 2, title: 'Tokoh muncul', duration: 10, description: 'Karakter utama masuk dan menyapa.' },
+    { id: 3, title: 'Percakapan', duration: 12, description: 'Dua karakter mulai berbicara.' }
+  ],
+  characters: [
+    { id: 1, name: 'Budi', color: '#f59e0b', voice: voices[0] },
+    { id: 2, name: 'Sari', color: '#ec4899', voice: voices[0] }
+  ]
+};
+function isProject(value: unknown): value is Project {
+  if (!value || typeof value !== 'object') return false;
+  const p = value as Record<string, unknown>;
+  return typeof p.name === 'string' && typeof p.script === 'string' &&
+    Array.isArray(p.scenes) && p.scenes.every((s: any) => Number.isInteger(s.id) && typeof s.title === 'string' && Number.isFinite(s.duration) && typeof s.description === 'string') &&
+    Array.isArray(p.characters) && p.characters.every((c: any) => Number.isInteger(c.id) && typeof c.name === 'string' && /^#[0-9a-f]{6}$/i.test(c.color) && typeof c.voice === 'string');
+}
+function readProject(): Project {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { const parsed: unknown = JSON.parse(saved); if (isProject(parsed)) return parsed; }
+  } catch { /* Use a clean starter project if browser storage is unavailable or corrupt. */ }
+  return starter;
+}
+export default function App() {
+  const [tab, setTab] = useState('Studio');
+  const [project, setProject] = useState<Project>(readProject);
+  const [active, setActive] = useState(() => readProject().scenes[0]?.id ?? 0);
+  const [playing, setPlaying] = useState(false);
+  const [notice, setNotice] = useState('Perubahan tersimpan otomatis di browser ini.');
+  const { name, script, scenes, characters } = project;
+  const total = useMemo(() => scenes.reduce((sum, scene) => sum + scene.duration, 0), [scenes]);
+  const update = (patch: Partial<Project>) => setProject(current => ({ ...current, ...patch }));
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); setNotice('Tersimpan otomatis'); }
+    catch { setNotice('Penyimpanan browser penuh/tidak tersedia. Gunakan Ekspor JSON.'); }
+  }, [project]);
+  useEffect(() => {
+    if (!scenes.some(scene => scene.id === active)) setActive(scenes[0]?.id ?? 0);
+  }, [scenes, active]);
+  const exportProject = () => {
+    const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'proyek-animasi-2d.json'; anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice('File proyek berhasil diekspor.');
+  };
+  const importProject = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!isProject(parsed)) throw new Error('Format proyek tidak sesuai.');
+      update(parsed); setActive(parsed.scenes[0]?.id ?? 0); setNotice('Proyek berhasil diimpor.');
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Gagal membaca file proyek.'); }
+  };
+  const addScene = () => {
+    const id = Math.max(0, ...scenes.map(scene => scene.id)) + 1;
+    update({ scenes: [...scenes, { id, title: 'Adegan ' + id, duration: 8, description: 'Deskripsi adegan baru.' }] });
+    setActive(id);
+  };
+  const patchScene = (id: number, patch: Partial<Scene>) => update({ scenes: scenes.map(scene => scene.id === id ? { ...scene, ...patch } : scene) });
+  const addCharacter = () => {
+    const id = Math.max(0, ...characters.map(character => character.id)) + 1;
+    update({ characters: [...characters, { id, name: 'Karakter ' + id, color: '#60a5fa', voice: voices[0] }] });
+  };
+  const patchCharacter = (id: number, patch: Partial<Character>) => update({ characters: characters.map(character => character.id === id ? { ...character, ...patch } : character) });
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">✦</div><div><b>ANIMORA</b><small>2D VIDEO STUDIO</small></div></div>
+      <div className="side-label">WORKSPACE</div>
+      {['Studio', 'Karakter', 'Storyboard', 'Suara', 'Pengaturan'].map(item => <button key={item} className={'nav-item ' + (tab === item ? 'selected' : '')} onClick={() => setTab(item)}>{item}</button>)}
+      <div className="sidebar-bottom">● Mode ringan aktif<small>2D • Preview lokal</small></div>
+    </aside>
+    <main className="main">
+      <header className="topbar"><div><div className="eyebrow">PROJECT / ANIMATION</div><input aria-label="Nama proyek" className="project-title" value={name} onChange={event => update({ name: event.target.value })} /></div>
+        <div className="top-actions"><span className="save-state">● {notice}</span><button className="btn secondary" onClick={exportProject}>Ekspor JSON</button><label className="btn secondary file-button">Impor JSON<input aria-label="Impor file proyek JSON" type="file" accept="application/json,.json" onChange={event => { void importProject(event.target.files?.[0]); event.currentTarget.value = ''; }} /></label><button className="btn primary" onClick={() => setTab('Storyboard')}>Storyboard →</button></div>
+      </header>
+      {tab === 'Studio' && <section className="content">
+        <div className="page-heading"><div><div className="eyebrow">STUDIO ANIMASI</div><h1>Wujudkan cerita menjadi animasi.</h1><p>Susun adegan, atur karakter, dan tinjau sebelum rendering.</p></div><span className="pill">DRAFT</span></div>
+        <div className="stats-grid"><div className="stat-card"><small>JUMLAH ADEGAN</small><strong>{scenes.length}</strong><span>Dalam episode</span></div><div className="stat-card"><small>KARAKTER</small><strong>{characters.length}</strong><span>Terdaftar</span></div><div className="stat-card"><small>DURASI RENCANA</small><strong>{total}s</strong><span>Total adegan</span></div></div>
+        <div className="workspace-grid"><section className="panel"><div className="panel-head"><div><b>Preview adegan</b><small>Pratinjau 2D ringan</small></div><span className="pill">ADEGAN {active || '-'}</span></div><AnimationPreview playing={playing} scene={active} /><div className="preview-controls"><button className="btn primary" onClick={() => setPlaying(value => !value)}>{playing ? 'Ⅱ Jeda' : '▶ Putar preview'}</button><span>Preview demonstrasi • belum render final</span></div></section>
+          <section className="panel"><div className="panel-head"><div><b>Naskah cerita</b><small>Ide utama episode</small></div></div><textarea aria-label="Naskah cerita" value={script} onChange={event => update({ script: event.target.value })} /><div className="script-foot"><span>{script.length} karakter teks</span><button className="text-button" onClick={() => setTab('Storyboard')}>Atur storyboard →</button></div></section></div>
+        <section className="panel scene-panel"><div className="panel-head"><div><b>Urutan adegan</b><small>Pilih adegan untuk preview</small></div><button className="btn secondary small" onClick={addScene}>＋ Tambah adegan</button></div>
+          {scenes.length === 0 && <p className="empty-state">Belum ada adegan. Tambahkan adegan untuk memulai.</p>}
+          {scenes.map(scene => <div className={'scene-row ' + (active === scene.id ? 'active' : '')} key={scene.id}><button className="scene-select" onClick={() => setActive(scene.id)}><b>{scene.id}. {scene.title}</b><small>{scene.description}</small></button><span>{scene.duration}s</span></div>)}
+        </section>
+      </section>}
+      {tab === 'Karakter' && <section className="content"><div className="page-heading"><div><div className="eyebrow">ASSET MANAGER</div><h1>Karakter</h1><p>Kelola tokoh yang digunakan dalam episode.</p></div><button className="btn primary" onClick={addCharacter}>＋ Tambah karakter</button></div>
+        {characters.length === 0 && <div className="panel empty-state">Belum ada karakter. Tambahkan karakter untuk memulai.</div>}
+        <div className="character-grid">{characters.map(character => <div className="panel character-card" key={character.id}><div className="avatar" style={{ background: character.color }}>{character.name.trim()[0]?.toUpperCase() ?? '?'}</div><input aria-label="Nama karakter" value={character.name} onChange={event => patchCharacter(character.id, { name: event.target.value })} /><label>Warna karakter<input aria-label="Warna karakter" type="color" value={character.color} onChange={event => patchCharacter(character.id, { color: event.target.value })} /></label><label>Profil suara<select value={character.voice} onChange={event => patchCharacter(character.id, { voice: event.target.value })}>{voices.map(voice => <option key={voice} value={voice}>{voice}</option>)}</select></label><button className="text-button danger" onClick={() => update({ characters: characters.filter(item => item.id !== character.id) })}>Hapus karakter</button></div>)}</div>
+      </section>}
+      {tab === 'Storyboard' && <section className="content"><div className="page-heading"><div><div className="eyebrow">SCENE EDITOR</div><h1>Storyboard</h1><p>Atur judul, deskripsi, dan durasi setiap adegan.</p></div><button className="btn primary" onClick={addScene}>＋ Tambah adegan</button></div>
+        {scenes.length === 0 && <div className="panel empty-state">Belum ada adegan. Gunakan tombol Tambah adegan.</div>}
+        {scenes.map(scene => <div className="panel edit-scene" key={scene.id}><b>{scene.id}</b><div className="edit-fields"><input aria-label="Judul adegan" value={scene.title} onChange={event => patchScene(scene.id, { title: event.target.value })} /><textarea aria-label="Deskripsi adegan" value={scene.description} onChange={event => patchScene(scene.id, { description: event.target.value })} /></div><label>Durasi (detik)<input type="number" min="1" max="1800" value={scene.duration} onChange={event => patchScene(scene.id, { duration: Math.min(1800, Math.max(1, Number(event.target.value) || 1)) })} /></label><button className="icon-button" onClick={() => update({ scenes: scenes.filter(item => item.id !== scene.id) })}>Hapus</button></div>)}
+      </section>}
+      {tab === 'Suara' && <section className="content"><div className="page-heading"><div><div className="eyebrow">VOICE PROFILES</div><h1>Profil suara</h1><p>Atur kategori suara karakter. Fitur ini belum menghasilkan audio.</p></div></div><div className="panel voice-list">{characters.map(character => <div className="voice-row" key={character.id}><b>{character.name || 'Karakter tanpa nama'}</b><select aria-label={'Profil suara ' + character.name} value={character.voice} onChange={event => patchCharacter(character.id, { voice: event.target.value })}>{voices.map(voice => <option key={voice} value={voice}>{voice}</option>)}</select></div>)}{characters.length === 0 && <p className="empty-state">Tambahkan karakter terlebih dahulu.</p>}</div></section>}
+      {tab === 'Pengaturan' && <section className="content"><div className="page-heading"><div><div className="eyebrow">PREFERENCES</div><h1>Pengaturan</h1><p>Status fitur dalam versi uji awal.</p></div></div><div className="panel settings"><div><b>Mode produksi</b><span>Animasi 2D</span><strong>Aktif</strong></div><div><b>Preview</b><span>PixiJS Canvas lokal</span><strong>Aktif</strong></div><div><b>Penyimpanan</b><span>Browser localStorage + ekspor/impor JSON</span><strong>Aktif</strong></div><div><b>Render MP4</b><span>FFmpeg worker belum terhubung</span><strong>Belum tersedia</strong></div><div><b>Telegram bot</b><span>Integrasi tahap berikutnya</span><strong>Belum tersedia</strong></div></div></section>}
+    </main>
+  </div>;
 }
