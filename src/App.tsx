@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimationPreview } from './components/AnimationPreview';
 
-type DialogueLine = { id: number; characterId: number; text: string; start: number; duration: number };\ntype Scene = { id: number; title: string; duration: number; description: string; dialogue?: DialogueLine[] };
+type DialogueLine = { id: number; characterId: number; text: string; start: number; duration: number };
+type Scene = { id: number; title: string; duration: number; description: string; dialogue?: DialogueLine[] };
 type Character = { id: number; name: string; color: string; voice: string };
 type Project = { name: string; script: string; scenes: Scene[]; characters: Character[] };
 const STORAGE_KEY = 'ai-video-studio.project.v1';
