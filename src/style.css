@@ -5,3 +5,14 @@
 .danger{color:#ff9db0}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9588ff;outline-offset:2px}
 button:disabled{opacity:.55;cursor:not-allowed}
+
+.timeline-summary{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 10px;border:1px solid #343b55;background:#20243a;border-radius:8px}
+.timeline-summary b{font-size:13px;color:#dcd7ff;white-space:nowrap}
+.timeline-summary span{font-size:10px;color:#a4afc2}
+.scene-duration{font-size:10px;color:#9ca9bd;min-width:35px;text-align:right}
+.scene-order,.story-actions{display:flex;align-items:center;gap:5px}
+.scene-order button,.order-button{width:27px;height:27px;border:1px solid #3b4560;border-radius:6px;background:#222b3c;color:#d9def0;cursor:pointer}
+.scene-order button:disabled,.order-button:disabled{opacity:.3;cursor:not-allowed}
+.story-actions{justify-content:flex-end}
+.story-actions .icon-button{padding:0 8px}
+@media(max-width:600px){.timeline-summary{align-items:flex-start;flex-direction:column;gap:4px}.scene-row{gap:6px;padding:8px 5px}.scene-order{gap:3px}.scene-order button{width:25px;height:25px}.edit-scene{grid-template-columns:20px 1fr 75px}.story-actions{grid-column:2 / -1;justify-content:flex-start}}
