@@ -101,6 +101,10 @@ export default function App() {
     update({ characters: [...characters, { id, name: 'Karakter ' + id, color: '#60a5fa', voice: voices[0] }] });
   };
   const patchCharacter = (id: number, patch: Partial<Character>) => update({ characters: characters.map(character => character.id === id ? { ...character, ...patch } : character) });
+  const removeCharacter = (id: number) => update({
+    characters: characters.filter(character => character.id !== id),
+    scenes: scenes.map(scene => ({ ...scene, dialogue: (scene.dialogue ?? []).filter(line => line.characterId !== id) }))
+  });
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">✦</div><div><b>ANIMORA</b><small>2D VIDEO STUDIO</small></div></div>
@@ -125,7 +129,7 @@ export default function App() {
       </section>}
       {tab === 'Karakter' && <section className="content"><div className="page-heading"><div><div className="eyebrow">ASSET MANAGER</div><h1>Karakter</h1><p>Kelola tokoh yang digunakan dalam episode.</p></div><button className="btn primary" onClick={addCharacter}>＋ Tambah karakter</button></div>
         {characters.length === 0 && <div className="panel empty-state">Belum ada karakter. Tambahkan karakter untuk memulai.</div>}
-        <div className="character-grid">{characters.map(character => <div className="panel character-card" key={character.id}><div className="avatar" style={{ background: character.color }}>{character.name.trim()[0]?.toUpperCase() ?? '?'}</div><input aria-label="Nama karakter" value={character.name} onChange={event => patchCharacter(character.id, { name: event.target.value })} /><label>Warna karakter<input aria-label="Warna karakter" type="color" value={character.color} onChange={event => patchCharacter(character.id, { color: event.target.value })} /></label><label>Profil suara<select value={character.voice} onChange={event => patchCharacter(character.id, { voice: event.target.value })}>{voices.map(voice => <option key={voice} value={voice}>{voice}</option>)}</select></label><button className="text-button danger" onClick={() => update({ characters: characters.filter(item => item.id !== character.id) })}>Hapus karakter</button></div>)}</div>
+        <div className="character-grid">{characters.map(character => <div className="panel character-card" key={character.id}><div className="avatar" style={{ background: character.color }}>{character.name.trim()[0]?.toUpperCase() ?? '?'}</div><input aria-label="Nama karakter" value={character.name} onChange={event => patchCharacter(character.id, { name: event.target.value })} /><label>Warna karakter<input aria-label="Warna karakter" type="color" value={character.color} onChange={event => patchCharacter(character.id, { color: event.target.value })} /></label><label>Profil suara<select value={character.voice} onChange={event => patchCharacter(character.id, { voice: event.target.value })}>{voices.map(voice => <option key={voice} value={voice}>{voice}</option>)}</select></label><button className="text-button danger" onClick={() => removeCharacter(character.id)}>Hapus karakter</button></div>)}</div>
       </section>}
       {tab === 'Storyboard' && <section className="content"><div className="page-heading"><div><div className="eyebrow">SCENE EDITOR</div><h1>Storyboard</h1><p>Atur judul, deskripsi, dan durasi setiap adegan.</p></div><button className="btn primary" onClick={addScene}>＋ Tambah adegan</button></div>
         {scenes.length === 0 && <div className="panel empty-state">Belum ada adegan. Gunakan tombol Tambah adegan.</div>}
