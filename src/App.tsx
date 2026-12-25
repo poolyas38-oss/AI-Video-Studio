@@ -23,13 +23,13 @@ function isProject(value: unknown): value is Project {
   if (!value || typeof value !== 'object') return false;
   const p = value as Record<string, unknown>;
   return typeof p.name === 'string' && typeof p.script === 'string' &&
-    Array.isArray(p.scenes) && p.scenes.every((s: any) => Number.isInteger(s.id) && typeof s.title === 'string' && Number.isFinite(s.duration) && typeof s.description === 'string') &&
+    Array.isArray(p.scenes) && p.scenes.every((s: any) => Number.isInteger(s.id) && typeof s.title === 'string' && Number.isFinite(s.duration) && typeof s.description === 'string' && (s.dialogue === undefined || (Array.isArray(s.dialogue) && s.dialogue.every((d: any) => Number.isInteger(d.id) && Number.isInteger(d.characterId) && typeof d.text === 'string' && Number.isFinite(d.start) && Number.isFinite(d.duration))))) &&
     Array.isArray(p.characters) && p.characters.every((c: any) => Number.isInteger(c.id) && typeof c.name === 'string' && /^#[0-9a-f]{6}$/i.test(c.color) && typeof c.voice === 'string');
 }
 function readProject(): Project {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) { const parsed: unknown = JSON.parse(saved); if (isProject(parsed)) return parsed; }
+    if (saved) { const parsed: unknown = JSON.parse(saved); if (isProject(parsed)) return { ...parsed, scenes: parsed.scenes.map(scene => ({ ...scene, dialogue: scene.dialogue ?? [] })) }; }
   } catch { /* Use a clean starter project if browser storage is unavailable or corrupt. */ }
   return starter;
 }
@@ -63,7 +63,7 @@ export default function App() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       if (!isProject(parsed)) throw new Error('Format proyek tidak sesuai.');
-      update(parsed); setActive(parsed.scenes[0]?.id ?? 0); setNotice('Proyek berhasil diimpor.');
+      update({ ...parsed, scenes: parsed.scenes.map(scene => ({ ...scene, dialogue: scene.dialogue ?? [] })) }); setActive(parsed.scenes[0]?.id ?? 0); setNotice('Proyek berhasil diimpor.');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Gagal membaca file proyek.'); }
   };
   const addScene = () => {
